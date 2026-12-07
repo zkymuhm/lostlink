@@ -461,19 +461,8 @@ details.ll-filter:not([open]) .ll-filter-aktif { background:var(--ink); color:#f
 
 /* ---------- HP: bilah tab bawah ala iOS ---------- */
 @media (max-width: 860px) {
-  body.has-tabbar { padding-bottom:84px; }
-  .ll-menu { position:fixed; left:0; right:0; bottom:0; z-index:25; margin:0 !important; background:var(--glass);
-    -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-top:1px solid var(--glass-line);
-    justify-content:space-around; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .ll-nav .ll-menu .nav-link { flex-direction:column; gap:3px; font-size:11px; font-weight:500; padding:4px 8px; border-radius:10px; min-width:64px; min-height:48px;
-    color:var(--muted-2); background:none !important; }
-  .ll-nav .ll-menu .nav-link i { font-size:22px; }
-  .ll-nav .ll-menu .nav-link.active { color:var(--ink); }
-  /* backdrop-filter pada induk membuat bilah tab "fixed" ikut terkurung di dalam header, jadi di HP header memakai latar padat */
-  .ll-nav { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(245,245,247,.97); }
   .ll-nav-in { padding:0 16px; min-height:52px; }
   .ll-nav { min-height:52px; }
-  body.has-tabbar .ll-keatas { bottom:96px; }
   .ll-side { width:100%; min-height:0; height:auto; position:sticky; top:0; z-index:15; }
   .ll-admin { flex-direction:column; }
 }
@@ -612,10 +601,6 @@ details.ll-filter:not([open]) .ll-filter-aktif { background:var(--ink); color:#f
 .ll-cari-kartu .btn-sm { overflow-wrap:normal; }
 .ll-lbl-pdk { display:none; }
 @container (max-width: 210px) { .ll-lbl-pjg { display:none; } .ll-lbl-pdk { display:inline; } }
-@media (max-width: 860px) {
-  /* header HP padat (tanpa tembus pandang) agar isi halaman tidak terlihat samar di belakangnya */
-  .ll-nav { background:#F5F5F7; }
-}
 @media (max-width: 400px) {
   .ll-main { padding-left:12px; padding-right:12px; }
   .ll-main .row.g-3, .ll-main .row.g-4 { --bs-gutter-x:10px; --bs-gutter-y:10px; }
@@ -625,8 +610,35 @@ details.ll-filter:not([open]) .ll-filter-aktif { background:var(--ink); color:#f
   h1.h2, .h2 { font-size:24px; }
   .ll-cari-tab a small { display:none; }
   .ll-cari-tab a { min-height:0; }
-  .ll-nav .ll-menu .nav-link { min-width:0; flex:1; padding:4px 2px; }
   .ll-jenis { font-size:14px; }
   .ll-banding-nav .small { font-size:12px; }
 }
 .ll-cari-kartu .ll-muted.small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ---------- menu utama: kapsul mengambang di bawah (gaya iOS) ----------
+   Diletakkan di luar header, karena backdrop-filter pada induk membuat elemen "fixed" terkurung di dalamnya. */
+body.has-tabbar { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+.ll-tabbar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); z-index:25; }
+.ll-tabbar .ll-menu { display:flex; gap:4px; padding:6px; border-radius:999px; background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:saturate(180%) blur(24px); backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 10px 34px rgba(0,0,0,.16), 0 0 0 .5px rgba(0,0,0,.1); }
+.ll-tabbar .nav-link { display:flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px; color:var(--ink-2);
+  font-size:15px; font-weight:500; text-decoration:none; white-space:nowrap; min-height:44px; transition:background .2s, color .2s; }
+.ll-tabbar .nav-link i { font-size:17px; }
+.ll-tabbar .nav-link:hover { background:rgba(0,0,0,.06); color:var(--ink); }
+.ll-tabbar .nav-link.active { background:var(--ink); color:#fff; font-weight:600; }
+body.has-tabbar .ll-keatas { bottom:calc(96px + env(safe-area-inset-bottom)); }
+@media (max-width: 860px) {
+  /* HP: tetap bilah tab penuh di tepi bawah seperti sebelumnya */
+  .ll-tabbar { left:0; right:0; bottom:0; transform:none; }
+  .ll-tabbar .ll-menu { justify-content:space-around; gap:0; border-radius:0; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    background:var(--glass); box-shadow:none; border-top:1px solid var(--glass-line); }
+  .ll-tabbar .nav-link { flex:1; flex-direction:column; gap:3px; padding:4px 2px; min-width:0; font-size:11px; min-height:48px;
+    justify-content:center; border-radius:10px; color:var(--muted-2); }
+  .ll-tabbar .nav-link i { font-size:22px; }
+  .ll-tabbar .nav-link:hover { background:none; }
+  .ll-tabbar .nav-link.active { background:none; color:var(--ink); font-weight:600; }
+  body.has-tabbar { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  body.has-tabbar .ll-keatas { bottom:calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 340px) { .ll-tabbar .nav-link span { font-size:10px; } }
