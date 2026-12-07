@@ -37,8 +37,10 @@
   <div class="col-xl-5">
     {% if pilih %}
     <div class="ll-card ll-adm-detail">
-      <div class="ll-label mb-1">Detail klaim</div>
-      <h2 class="h5 mb-3">{{ judul(pilih.found) }}</h2>
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div class="min-w-0"><div class="ll-label mb-1">Detail klaim</div><h2 class="h5 mb-0">{{ judul(pilih.found) }}</h2></div>
+        <a class="btn btn-aksi flex-none" href="/admin/klaim/{{ pilih.v.id }}"><i class="bi bi-layout-split"></i> Bandingkan</a>
+      </div>
       <div class="row g-2 mb-3">
         <div class="col-6">{{ foto(pilih.lost, 150) }}<div class="ll-sel-sub mt-1">Foto dari pemilik</div></div>
         <div class="col-6">{{ foto(pilih.found, 150) }}<div class="ll-sel-sub mt-1">Foto dari penemu</div></div>

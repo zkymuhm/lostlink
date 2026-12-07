@@ -3,47 +3,47 @@
 {% block title %}Beranda · LOSTLINK{% endblock %}
 {% block content %}
 {% from "_macros.html" import flash_box %}{{ flash_box(flash) }}
-<section class="ll-hero mb-4">
-  <div class="row g-4 align-items-center position-relative" style="z-index:1">
+<section class="ll-hero mb-3">
+  <div class="row g-4 align-items-end">
     <div class="col-lg-6">
-      <p class="mb-2 fw-bold" style="color:var(--indigo-dark)">Halo, {{ user.nama.split(' ')[0] }}</p>
+      <p class="ll-sapa mb-2">Halo, {{ user.nama.split(' ')[0] }}</p>
       <h1 class="mb-3">Ada yang hilang atau kamu temukan?</h1>
       <p class="mb-0 d-none d-sm-block">Unggah fotonya. LOSTLINK mencarikan barang yang paling mirip, lalu pemilik membuktikan kepemilikan lewat ciri khusus.</p>
     </div>
     <div class="col-lg-6">
-      <div class="row g-3">
-        <div class="col-12 col-sm-6 d-flex"><a href="/lapor?jenis=hilang" class="ll-action hilang w-100"><i class="bi bi-search-heart"></i><strong>Barangku hilang</strong><span>Laporkan dan lihat barang temuan yang mirip</span></a></div>
-        <div class="col-12 col-sm-6 d-flex"><a href="/lapor?jenis=temuan" class="ll-action temuan w-100"><i class="bi bi-box2-heart"></i><strong>Aku menemukan barang</strong><span>Laporkan dan bantu barang kembali ke pemiliknya</span></a></div>
+      <div class="row g-2 g-sm-3">
+        <div class="col-12 col-sm-6 d-flex"><a href="/lapor?jenis=hilang" class="ll-action hilang w-100"><i class="bi bi-search" aria-hidden="true"></i><strong>Barangku hilang</strong><span>Laporkan dan lihat barang temuan yang mirip</span></a></div>
+        <div class="col-12 col-sm-6 d-flex"><a href="/lapor?jenis=temuan" class="ll-action temuan w-100"><i class="bi bi-box2-heart" aria-hidden="true"></i><strong>Aku menemukan barang</strong><span>Laporkan dan bantu barang kembali ke pemiliknya</span></a></div>
       </div>
     </div>
   </div>
 </section>
 
-<form class="ll-cari-cepat mb-4" action="/laporan" method="get" role="search">
-  <i class="bi bi-search"></i>
-  <input class="form-control" name="q" aria-label="Cari barang" placeholder="Cari barang…">
+<form class="ll-cari-cepat mb-5" action="/laporan" method="get" role="search">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input class="form-control" name="q" aria-label="Cari barang" placeholder="Cari barang, misalnya dompet hitam">
   <button class="btn btn-ll">Cari</button>
 </form>
 
 <div class="row g-4">
   <div class="col-lg-7">
-    <div class="ll-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Laporan saya</h2><a href="/saya" class="small fw-bold">Lihat semua</a></div>
+    <div class="ll-bagian"><h2>Laporan saya</h2><a href="/saya">Lihat semua <i class="bi bi-chevron-right" aria-hidden="true"></i></a></div>
+    <div class="ll-card p-2">
       {% for it in saya %}
-      <a href="/laporan/{{ it.id }}" class="ll-card ll-card-link d-flex align-items-center gap-3 p-2 mb-2">
+      <a href="/laporan/{{ it.id }}" class="ll-card-link ll-baris d-flex align-items-center gap-3">
         <img src="/foto/{{ it.path_foto }}" class="ll-thumb" alt="">
         <div class="flex-grow-1" style="min-width:0"><div class="fw-bold ll-2baris">{{ judul(it) }}</div><div class="ll-muted small text-truncate"><i class="bi bi-geo-alt"></i> {{ it.lokasi }}, {{ tgl(it.waktu_kejadian) }}</div>
           <div class="d-sm-none mt-1">{{ badge(it.status) }}</div></div>
         <span class="d-none d-sm-inline-flex">{{ badge(it.status) }}</span><i class="bi bi-chevron-right ll-muted pe-2"></i>
       </a>
       {% else %}
-      <div class="text-center py-4"><i class="bi bi-inbox fs-1 ll-muted"></i><p class="ll-muted mb-3">Belum ada laporan.</p><a href="/lapor" class="btn btn-ll">Buat laporan pertama</a></div>
+      <div class="text-center py-5"><i class="bi bi-tray fs-1 ll-muted" aria-hidden="true"></i><p class="ll-muted mb-3">Belum ada laporan.</p><a href="/lapor" class="btn btn-ll">Buat laporan pertama</a></div>
       {% endfor %}
     </div>
   </div>
   <div class="col-lg-5">
-    <div class="ll-card p-4 h-100">
-      <h2 class="h5 mb-3">Baru ditemukan</h2>
+    <div class="ll-bagian"><h2>Baru ditemukan</h2><a href="/laporan">Semua <i class="bi bi-chevron-right" aria-hidden="true"></i></a></div>
+    <div class="ll-card p-3">
       <div class="row g-3">
         {% for it in temuan %}
         <div class="col-6"><a href="/laporan/{{ it.id }}" class="ll-card-link"><div class="ll-photo">{{ foto(it, 110) }}</div><div class="fw-bold small mt-2 text-truncate">{{ judul(it) }}</div><div class="ll-muted" style="font-size:12px"><i class="bi bi-geo-alt"></i> {{ it.lokasi }}</div></a></div>

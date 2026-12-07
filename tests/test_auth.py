@@ -27,7 +27,7 @@ def test_halaman_publik_tampil():
 def test_pengunjung_melihat_landing_dan_halaman_privat_ke_login():
     c = client()
     r = c.get("/")
-    assert r.status_code == 200 and "Cara kerjanya" in r.text
+    assert r.status_code == 200 and "Cari lewat fotonya" in r.text
     r = c.get("/saya")
     assert r.status_code == 303 and r.headers["location"] == "/login"
 

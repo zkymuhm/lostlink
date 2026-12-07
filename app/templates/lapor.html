@@ -2,11 +2,11 @@
 {% block title %}Lapor barang · LOSTLINK{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ aset('vendor/cropper/cropper.min.css') }}">
 <style>/* ukuran area potong dikunci di sini agar tidak bergantung pada cache style.css */
-#potong-wrap .ll-potong-area { background:#F3EFE6; border-radius:10px; padding:12px; }
+#potong-wrap .ll-potong-area { background:#F0F0F2; border-radius:10px; padding:12px; }
 #potong-wrap .ll-potong-isi { height:min(320px, 50vh); }
 #potong-wrap .ll-potong-isi img { display:block; max-width:100%; max-height:100%; }
 /* pegangan sudut lebih besar agar mudah digeser, juga dengan jari */
-#potong-wrap .cropper-point { width:14px !important; height:14px !important; opacity:1; background:var(--mustard, #E3AA2B); border:2px solid #fff; border-radius:3px; }
+#potong-wrap .cropper-point { width:14px !important; height:14px !important; opacity:1; background:#1D1D1F; border:2px solid #fff; border-radius:3px; }
 #potong-wrap .cropper-point.point-n, #potong-wrap .cropper-point.point-s { margin-left:-7px; }
 #potong-wrap .cropper-point.point-e, #potong-wrap .cropper-point.point-w { margin-top:-7px; }
 #potong-wrap .cropper-point.point-n { top:-7px; } #potong-wrap .cropper-point.point-s { bottom:-7px; }
@@ -53,7 +53,7 @@
       <details class="small ll-muted mb-2"><summary>Kenapa ini penting?</summary>
         <div class="pt-1">Sistem membandingkan <strong>seluruh isi foto</strong>, termasuk latar dan benda lain di sekitarnya. Semakin banyak bagian foto yang berisi barangmu, semakin tepat hasil pencocokannya.
         Hanya punya foto lama atau fotonya ramai? Tidak apa-apa, pilih saja lalu <strong>potong</strong> supaya hanya barangnya yang tersisa.
-        Setelah dikirim, fotomu langsung dicocokkan dan kamu melihat 5 barang yang paling mirip.</div></details>
+        Setelah dikirim, fotomu langsung dicocokkan dan kamu melihat barang temuan yang paling mirip.</div></details>
       <div class="ll-drop{{ ' is-invalid' if errors.foto }}" id="drop">
         <i class="bi bi-camera fs-2" style="color:var(--indigo)"></i>
         <div class="fw-bold mb-2">Ambil atau pilih foto</div>

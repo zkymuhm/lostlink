@@ -213,6 +213,7 @@ def cari(
     dari: str = "",
     sampai: str = "",
     selesai: int = 0,
+    tanpa_milikku: int = 0,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
@@ -237,10 +238,15 @@ def cari(
     except ValueError:
         pass
     semua = db.scalars(stmt.order_by(Item.waktu_kejadian.desc())).all()
+    n_milikku = sum(1 for it in semua if it.jenis == jenis and it.user_id == user.id)
+    if tanpa_milikku:  # laporan sendiri bisa disembunyikan; bawaannya tampil dengan tanda "Laporanmu"
+        semua = [it for it in semua if it.user_id != user.id]
     items = [it for it in semua if it.jenis == jenis]
     jumlah = {j: sum(1 for it in semua if it.jenis == j) for j in JENIS}
-    filt = {"q": q, "kategori": kategori, "lokasi": lokasi, "jenis": jenis, "dari": dari, "sampai": sampai, "selesai": selesai}
+    filt = {"q": q, "kategori": kategori, "lokasi": lokasi, "jenis": jenis, "dari": dari, "sampai": sampai, "selesai": selesai,
+            "tanpa_milikku": tanpa_milikku}
     return templates.TemplateResponse(request, "cari.html", {"user": user, "items": items, "f": filt, "jumlah": jumlah,
+                                                             "n_milikku": n_milikku,
                                                              "kategori_list": KATEGORI, "aktif": "Cari"})
 
 

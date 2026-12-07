@@ -101,6 +101,9 @@ def test_alur_lengkap():
     with SessionLocal() as db:
         vid = db.query(Verification).filter_by(match_id=match_id).one().id
     assert pemilik.post(f"/admin/klaim/{vid}/setujui").status_code == 403  # KNF-04
+    banding = admin.get(f"/admin/klaim/{vid}")
+    assert banding.status_code == 200 and "Bandingkan klaim" in banding.text and "Jawaban pemilik saat klaim" in banding.text
+    assert pemilik.get(f"/admin/klaim/{vid}").status_code == 403
     assert admin.post(f"/admin/klaim/{vid}/setujui").status_code == 303
     with SessionLocal() as db:
         assert db.get(Item, lost_id).status == "Dikembalikan" and db.get(Item, found_id).status == "Dikembalikan"
@@ -171,6 +174,18 @@ def test_pencarian_filter():
     assert "HP Redmi hitam" not in c.get(f"/laporan?q=redmi&dari={besok}").text
     assert c.get("/").status_code == 200 and c.get("/saya").status_code == 200
 
+
+
+def test_cari_menandai_laporan_sendiri():
+    pemilik = akun("Penemu Tanda", "tanda1@test.id")
+    lain = akun("Orang Lain", "tanda2@test.id")
+    lapor(pemilik, "temuan", (30, 120, 30), kategori="Lainnya", lokasi="Kantin", deskripsi="Payung lipat hijau")
+    milik = pemilik.get("/laporan?q=payung lipat").text
+    assert "Payung lipat hijau" in milik and "ll-cari-milik" in milik and "Sembunyikan laporanku (1)" in milik
+    disembunyikan = pemilik.get("/laporan?q=payung lipat&tanpa_milikku=1").text
+    assert "Payung lipat hijau" not in disembunyikan and "Tampilkan laporanku (1)" in disembunyikan
+    orang_lain = lain.get("/laporan?q=payung lipat").text
+    assert "Payung lipat hijau" in orang_lain and "ll-cari-milik" not in orang_lain and "Ini barangku" in orang_lain
 
 def test_admin_hapus_laporan_dan_nonaktif():
     c = akun("Nakal", "nakal@test.id")

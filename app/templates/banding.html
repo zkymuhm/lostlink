@@ -32,7 +32,7 @@
   <div class="ll-banding-skor">
     <div class="d-flex justify-content-between align-items-center"><span class="ll-mirip {{ tl[1] }}">{{ tl[0] }}</span><strong class="fs-4">{{ pm }}%</strong></div>
     <div class="ll-bar {{ tl[1] }} mt-1"><div style="width:{{ pm }}%"></div></div>
-    <div class="small mt-2 d-flex flex-wrap gap-1"><span class="ll-mirip sedang"><i class="bi bi-image"></i> foto {{ persen_mirip(skor_foto) }}%</span>{% for a in alasan %}<span class="ll-mirip tinggi"><i class="bi bi-plus"></i>{{ a }}</span>{% endfor %}</div>
+    <div class="small mt-2 d-flex flex-wrap gap-1"><span class="ll-mirip sedang"><i class="bi bi-image"></i> foto {{ persen_mirip(skor_foto) }}%</span>{% for a in alasan %}<span class="ll-mirip rendah"><i class="bi bi-plus"></i>{{ a }}</span>{% endfor %}</div>
   </div>
 </div>
 

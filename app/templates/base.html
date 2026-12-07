@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F5F7">
   <title>{% block title %}LOSTLINK{% endblock %}</title>
   <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <link href="/static/css/bootstrap.min.css" rel="stylesheet">
@@ -12,19 +13,21 @@
 </head>
 <body class="{% block bodyclass %}has-tabbar{% endblock %}">
 {% block body %}
-<nav class="ll-nav d-flex align-items-center px-3 px-md-4">
-  <a class="ll-brand d-flex align-items-center gap-2" href="/"><span class="ll-logo"><i class="bi bi-link-45deg"></i></span>LOSTLINK</a>
-  <div class="ll-menu d-flex mx-auto">
-    {% for label, url, icon in [("Beranda", "/", "house"), ("Cari", "/laporan", "search"), ("Lapor", "/lapor", "plus-circle"), ("Laporanku", "/saya", "list-check")] %}
-      <a class="nav-link {% if aktif == label %}active{% endif %}" href="{{ url }}"><i class="bi bi-{{ icon }}"></i><span>{{ label }}</span></a>
-    {% endfor %}
-  </div>
-  <div class="d-flex align-items-center gap-2 ms-auto ms-md-0">
-    <span class="ll-avatar" aria-hidden="true">{{ user.nama[:1]|upper }}</span><strong class="d-none d-sm-inline">{{ user.nama.split(' ')[0] }}</strong>
-    <form method="post" action="/logout" class="ms-2"><button class="btn btn-sm btn-ll-outline"><i class="bi bi-box-arrow-right"></i> Keluar</button></form>
+<nav class="ll-nav" aria-label="Navigasi utama">
+  <div class="ll-nav-in">
+    <a class="ll-brand d-flex align-items-center gap-2" href="/"><span class="ll-logo"><i class="bi bi-link-45deg"></i></span>LOSTLINK</a>
+    <div class="ll-menu d-flex mx-auto">
+      {% for label, url, icon, isi in [("Beranda", "/", "house", "house-fill"), ("Cari", "/laporan", "search", "search"), ("Lapor", "/lapor", "plus-circle", "plus-circle-fill"), ("Laporanku", "/saya", "list-check", "list-check")] %}
+        <a class="nav-link {% if aktif == label %}active{% endif %}" href="{{ url }}" {% if aktif == label %}aria-current="page"{% endif %}><i class="bi bi-{{ isi if aktif == label else icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-auto ms-md-0">
+      <span class="ll-avatar" aria-hidden="true">{{ user.nama[:1]|upper }}</span><span class="ll-nav-user d-none d-lg-inline">{{ user.nama.split(' ')[0] }}</span>
+      <form method="post" action="/logout" class="ms-1"><button class="btn btn-sm btn-ll-outline" aria-label="Keluar"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="d-none d-sm-inline">Keluar</span></button></form>
+    </div>
   </div>
 </nav>
-<main class="container-xxl py-4 px-3 px-md-4">{% block content %}{% endblock %}</main>
+<main class="ll-main" id="isi">{% block content %}{% endblock %}</main>
 {% endblock %}
 <button type="button" class="ll-keatas" id="keatas" aria-label="Kembali ke atas" hidden><i class="bi bi-arrow-up"></i></button>
 <script>

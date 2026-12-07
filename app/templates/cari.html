@@ -3,7 +3,7 @@
 {% block title %}Cari barang · LOSTLINK{% endblock %}
 {% block content %}
 {% set temuan = f.jenis == 'temuan' %}
-{% macro tautan(jenis, selesai=f.selesai) -%}/laporan?q={{ f.q|urlencode }}&kategori={{ f.kategori|urlencode }}&lokasi={{ f.lokasi|urlencode }}&dari={{ f.dari }}&sampai={{ f.sampai }}&jenis={{ jenis }}{% if selesai %}&selesai=1{% endif %}{%- endmacro %}
+{% macro tautan(jenis, selesai=f.selesai, tanpa=f.tanpa_milikku) -%}/laporan?q={{ f.q|urlencode }}&kategori={{ f.kategori|urlencode }}&lokasi={{ f.lokasi|urlencode }}&dari={{ f.dari }}&sampai={{ f.sampai }}&jenis={{ jenis }}{% if selesai %}&selesai=1{% endif %}{% if tanpa %}&tanpa_milikku=1{% endif %}{%- endmacro %}
 <h1 class="h2 mb-3">Cari barang</h1>
 
 <div class="ll-cari-tab mb-3" role="tablist">
@@ -16,10 +16,11 @@
 <form class="ll-card p-3 mb-3 row g-2 align-items-end mx-0" method="get" action="/laporan">
   <input type="hidden" name="jenis" value="{{ f.jenis }}">
   {% if f.selesai %}<input type="hidden" name="selesai" value="1">{% endif %}
+  {% if f.tanpa_milikku %}<input type="hidden" name="tanpa_milikku" value="1">{% endif %}
   <div class="col-12 d-flex gap-2"><input class="form-control" name="q" value="{{ f.q }}" aria-label="Kata kunci" placeholder="Contoh: dompet kulit"><button class="btn btn-ll px-3 text-nowrap flex-none"><i class="bi bi-search"></i><span class="d-none d-sm-inline"> Cari</span></button></div>
   {% set n_filter = [f.kategori, f.lokasi, f.dari or f.sampai]|select|list|length %}
   <details class="col-12 ll-filter" {% if n_filter %}open{% endif %}>
-    <summary><i class="bi bi-sliders"></i> Filter<span class="d-none d-sm-inline">: kategori, lokasi, tanggal</span>{% if n_filter %} <span class="ll-filter-aktif">{{ n_filter }} aktif</span>{% endif %}<i class="bi bi-chevron-down ll-filter-panah"></i></summary>
+    <summary><i class="bi bi-sliders"></i> Filter<span class="d-none d-sm-inline ll-filter-ket">kategori, lokasi, tanggal</span>{% if n_filter %} <span class="ll-filter-aktif">{{ n_filter }} aktif</span>{% endif %}<i class="bi bi-chevron-down ll-filter-panah"></i></summary>
     <div class="row g-2 pt-2">
       <div class="col-6 col-md-3"><label class="form-label small">Kategori</label><select class="form-select" name="kategori"><option value="">Semua</option>{% for k in kategori_list %}<option {% if f.kategori == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
       <div class="col-6 col-md-3"><label class="form-label small">Lokasi</label><input class="form-control" name="lokasi" value="{{ f.lokasi }}" placeholder="Semua"></div>
@@ -35,23 +36,28 @@
 </div>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
   <div class="fw-bold">{{ items|length }} barang{% if f.q %} untuk “{{ f.q }}”{% endif %}</div>
-  <a class="small fw-semibold" href="{{ tautan(f.jenis, 0 if f.selesai else 1) }}">{{ 'Sembunyikan yang sudah selesai' if f.selesai else 'Tampilkan juga yang sudah diproses' }}</a>
+  <div class="d-flex flex-wrap gap-3 small fw-semibold">
+    {% if n_milikku %}<a href="{{ tautan(f.jenis, f.selesai, 0 if f.tanpa_milikku else 1) }}"><i class="bi bi-person-check"></i> {{ 'Tampilkan laporanku (' ~ n_milikku ~ ')' if f.tanpa_milikku else 'Sembunyikan laporanku (' ~ n_milikku ~ ')' }}</a>{% endif %}
+    <a href="{{ tautan(f.jenis, 0 if f.selesai else 1) }}">{{ 'Sembunyikan yang sudah selesai' if f.selesai else 'Tampilkan juga yang sudah diproses' }}</a>
+  </div>
 </div>
 <div class="row g-3">
   {% for it in items %}
   <div class="col-6 col-lg-3">
-    <div class="ll-card ll-cari-kartu {{ it.jenis }} h-100">
+    {% set milikku = it.user_id == user.id %}
+    <div class="ll-card ll-cari-kartu {{ it.jenis }} {{ 'milikku' if milikku }} h-100">
       <a href="/laporan/{{ it.id }}" class="ll-cari-foto">{{ foto(it, 160) }}
         <span class="ll-cari-pita">{% if it.jenis == 'temuan' %}<i class="bi bi-box2-heart"></i> Ditemukan{% else %}<i class="bi bi-search-heart"></i> Dicari{% endif %}</span>
+        {% if milikku %}<span class="ll-cari-milik"><i class="bi bi-person-check-fill"></i> Laporanmu</span>{% endif %}
         {% if it.status not in ('Hilang', 'Ditemukan') %}<span class="ll-cari-proses">{{ it.status }}</span>{% endif %}</a>
       <div class="p-2 pt-2 d-flex flex-column flex-grow-1">
         <a href="/laporan/{{ it.id }}" class="fw-bold ll-2baris text-decoration-none" style="color:inherit">{{ judul(it) }}</a>
         <div class="ll-muted small text-truncate"><i class="bi bi-geo-alt"></i> {{ it.lokasi }}</div>
         <div class="ll-muted small"><i class="bi bi-calendar3"></i> {{ 'Ditemukan' if it.jenis == 'temuan' else 'Hilang' }} {{ it.waktu_kejadian.strftime('%d %b') }}</div>
         <div class="mt-auto pt-2">
-          {% if it.user_id == user.id %}<a class="btn btn-sm btn-ll-outline w-100" href="/laporan/{{ it.id }}">Laporanmu</a>
+          {% if milikku %}<a class="btn btn-sm btn-ll-outline w-100" href="/laporan/{{ it.id }}"><i class="bi bi-pencil-square"></i> Kelola</a>
           {% elif it.jenis == 'temuan' and it.status == 'Ditemukan' %}<a class="btn btn-sm btn-ll w-100" href="/barang/{{ it.id }}/klaim"><i class="bi bi-hand-index-thumb"></i> Ini barangku</a>
-          {% elif it.jenis == 'hilang' and it.status == 'Hilang' %}<a class="btn btn-sm btn-temuan w-100" href="/lapor?jenis=temuan"><i class="bi bi-box2-heart"></i> Aku menemukannya</a>
+          {% elif it.jenis == 'hilang' and it.status == 'Hilang' %}<a class="btn btn-sm btn-temuan w-100" href="/lapor?jenis=temuan"><i class="bi bi-box2-heart"></i> <span class="ll-lbl-pjg">Aku menemukannya</span><span class="ll-lbl-pdk">Kutemukan</span></a>
           {% else %}<a class="btn btn-sm btn-ll-outline w-100" href="/laporan/{{ it.id }}">Lihat</a>{% endif %}
         </div>
       </div>

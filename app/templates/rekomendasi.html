@@ -33,7 +33,7 @@
       <div class="ll-rank {% if k.rank == 1 %}top{% endif %}">{{ k.rank }}</div>
       <a href="{{ url_banding }}" class="ll-rek-img-link" aria-hidden="true" tabindex="-1"><img src="/foto/{{ k.item.path_foto }}" class="ll-thumb ll-rek-img" alt=""></a>
       <div class="ll-rek-info"><a class="fw-semibold ll-rek-judul stretched-link" href="{{ url_banding }}">{{ judul(k.item) }}</a><div class="ll-muted small">{{ k.item.lokasi }} · ditemukan {{ k.item.waktu_kejadian.strftime('%d %b') }} · {{ k.item.kategori }}</div>
-        <div class="small mt-1 d-flex flex-wrap gap-1"><span class="ll-mirip sedang"><i class="bi bi-image"></i> foto {{ persen_mirip(k.skor_foto) }}%</span>{% for a in k.alasan %}<span class="ll-mirip tinggi"><i class="bi bi-plus"></i>{{ a }}</span>{% endfor %}</div></div>
+        <div class="small mt-1 d-flex flex-wrap gap-1"><span class="ll-mirip sedang"><i class="bi bi-image"></i> foto {{ persen_mirip(k.skor_foto) }}%</span>{% for a in k.alasan %}<span class="ll-mirip rendah"><i class="bi bi-plus"></i>{{ a }}</span>{% endfor %}</div></div>
       {% set pm = persen_mirip(k.skor) %}{% set tl = tingkat_mirip(k.skor) %}
       <div class="ll-rek-skor"><div class="d-flex justify-content-between align-items-center small"><span class="ll-mirip {{ tl[1] }}">{{ tl[0] }}</span><strong>{{ pm }}%</strong></div><div class="ll-bar {{ tl[1] }} mt-1"><div style="width:{{ pm }}%"></div></div></div>
       <div class="ll-rek-aksi"><a class="btn btn-ll-outline" href="{{ url_banding }}"><i class="bi bi-layout-split"></i> Bandingkan</a></div>

@@ -1,7 +1,7 @@
 """Halaman admin: persetujuan klaim (KF-13), semua laporan dan pengguna (KF-14). Semua butuh peran admin (KNF-04)."""
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
@@ -41,6 +41,36 @@ def daftar_klaim(request: Request, id: int | None = None, status: str = "menungg
         "aktif": "Persetujuan klaim", "flash": request.session.pop("flash", None)})
 
 
+@router.get("/klaim/{vid}")
+def banding_klaim(vid: int, request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Halaman perbandingan lengkap satu klaim: foto, ciri khusus, dan data kedua laporan berdampingan."""
+    v = db.get(Verification, vid)
+    if v is None:
+        raise HTTPException(404, "Klaim tidak ditemukan.")
+    m = db.get(Match, v.match_id)
+    lost, found = db.get(Item, m.lost_item_id), db.get(Item, m.found_item_id)
+    antre = [r["v"].id for r in reversed(_klaim_rows(db, "menunggu"))]  # urut dari yang paling lama menunggu
+    nav = {"total": len(antre), "posisi": 0, "sebelum": None, "berikut": None}
+    if vid in antre:
+        i = antre.index(vid)
+        nav.update(posisi=i + 1, sebelum=antre[i - 1] if i else None, berikut=antre[i + 1] if i + 1 < len(antre) else None)
+    klaim_lain = db.scalar(select(func.count(Verification.id)).join(Match, Verification.match_id == Match.id)
+                           .where(Match.found_item_id == found.id, Verification.keputusan_admin.is_(None), Verification.id != v.id))
+    return templates.TemplateResponse(request, "admin/banding.html", {
+        "user": admin, "v": v, "m": m, "lost": lost, "found": found, "nav": nav, "klaim_lain": klaim_lain,
+        "pengklaim": db.get(User, v.claimant_id), "penemu": db.get(User, found.user_id),
+        "aktif": "Persetujuan klaim", "flash": request.session.pop("flash", None)})
+
+
+def _tujuan_lanjut(db: Session, lanjut: str) -> str:
+    """Setelah memutuskan dari halaman perbandingan, langsung buka klaim berikutnya yang masih menunggu."""
+    if lanjut:
+        sisa = _klaim_rows(db, "menunggu")
+        if sisa:
+            return f"/admin/klaim/{sisa[-1]['v'].id}"
+    return "/admin/klaim"
+
+
 def _putuskan(db: Session, vid: int, admin: User, setuju: bool) -> Verification:
     v = db.get(Verification, vid)
     if v is None or v.keputusan_admin:
@@ -59,17 +89,17 @@ def _putuskan(db: Session, vid: int, admin: User, setuju: bool) -> Verification:
 
 
 @router.post("/klaim/{vid}/setujui")
-def setujui(vid: int, request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def setujui(vid: int, request: Request, lanjut: str = Form(""), admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     _putuskan(db, vid, admin, True)
     request.session["flash"] = "Pengembalian disetujui. Kontak penemu kini terbuka untuk pemilik."
-    return RedirectResponse("/admin/klaim", status_code=303)
+    return RedirectResponse(_tujuan_lanjut(db, lanjut), status_code=303)
 
 
 @router.post("/klaim/{vid}/tolak")
-def tolak(vid: int, request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def tolak(vid: int, request: Request, lanjut: str = Form(""), admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     _putuskan(db, vid, admin, False)
     request.session["flash"] = "Klaim ditolak. Status barang dikembalikan ke status asal."
-    return RedirectResponse("/admin/klaim", status_code=303)
+    return RedirectResponse(_tujuan_lanjut(db, lanjut), status_code=303)
 
 
 @router.get("/laporan")

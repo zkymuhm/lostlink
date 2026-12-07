@@ -1,0 +1,99 @@
+{% extends "base_admin.html" %}
+{% from "_macros.html" import judul, flash_box %}
+{% block title %}Bandingkan klaim · LOSTLINK Admin{% endblock %}
+{% block content %}
+{% set tl = tingkat_mirip(m.skor) %}{% set pm = persen_mirip(m.skor) %}
+{% set waktu_cocok = (not lost.waktu_diketahui) or found.waktu_kejadian >= lost.waktu_kejadian %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+  <a href="/admin/klaim?id={{ v.id }}{% if v.keputusan_admin %}&status=selesai{% endif %}" class="ll-kembali"><i class="bi bi-arrow-left"></i> Daftar klaim</a>
+  {% if nav.total and nav.posisi %}
+  <div class="ll-banding-nav">
+    {% if nav.sebelum %}<a class="btn btn-sm btn-ll-outline" href="/admin/klaim/{{ nav.sebelum }}" aria-label="Klaim sebelumnya"><i class="bi bi-chevron-left"></i></a>{% else %}<span class="btn btn-sm btn-ll-outline disabled" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>{% endif %}
+    <span class="small ll-muted text-nowrap"><span class="d-none d-sm-inline">Klaim </span>{{ nav.posisi }} dari {{ nav.total }}<span class="d-none d-sm-inline"> yang menunggu</span></span>
+    {% if nav.berikut %}<a class="btn btn-sm btn-ll-outline" href="/admin/klaim/{{ nav.berikut }}" aria-label="Klaim berikutnya"><i class="bi bi-chevron-right"></i></a>{% else %}<span class="btn btn-sm btn-ll-outline disabled" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{{ flash_box(flash) }}
+<div class="ll-adm-head mb-3"><div><h1>Bandingkan klaim</h1><p>{{ judul(found) }} · diklaim {{ pengklaim.nama }} pada {{ m.dibuat_pada.strftime('%d %b %Y, %H.%M') }}</p></div></div>
+
+{% if klaim_lain %}
+<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle"></i> Ada <strong>{{ klaim_lain }} klaim lain</strong> untuk barang temuan yang sama. Bandingkan semuanya sebelum menyetujui salah satu.</div>
+{% endif %}
+
+<div class="ll-card p-3 p-md-4 mb-3">
+  <div class="ll-banding {{ 'tiga' if v.bukti_foto }}">
+    <figure class="ll-banding-foto">
+      <figcaption><span class="ll-banding-tag hilang">Pemilik</span> Foto laporan hilang</figcaption>
+      <a href="/foto/{{ lost.path_foto }}" target="_blank" rel="noopener" title="Buka ukuran penuh"><img src="/foto/{{ lost.path_foto }}" alt="Foto dari pemilik"></a>
+    </figure>
+    <figure class="ll-banding-foto">
+      <figcaption><span class="ll-banding-tag temuan">Penemu</span> Foto barang temuan</figcaption>
+      <a href="/foto/{{ found.path_foto }}" target="_blank" rel="noopener" title="Buka ukuran penuh"><img src="/foto/{{ found.path_foto }}" alt="Foto dari penemu"></a>
+    </figure>
+    {% if v.bukti_foto %}
+    <figure class="ll-banding-foto">
+      <figcaption><span class="ll-banding-tag bukti">Bukti</span> Foto bukti kepemilikan</figcaption>
+      <a href="/foto/{{ v.bukti_foto }}" target="_blank" rel="noopener" title="Buka ukuran penuh"><img src="/foto/{{ v.bukti_foto }}" alt="Foto bukti kepemilikan"></a>
+    </figure>
+    {% endif %}
+  </div>
+  <div class="ll-banding-skor mt-3">
+    <div class="d-flex justify-content-between align-items-center"><span class="ll-mirip {{ tl[1] }}">Kemiripan foto: {{ tl[0] }}</span><strong class="fs-5">{{ pm }}%</strong></div>
+    <div class="ll-bar {{ tl[1] }} mt-1"><div style="width:{{ pm }}%"></div></div>
+    <div class="ll-sel-sub mt-1">{{ 'Dari rekomendasi, peringkat ' ~ m.peringkat if m.peringkat else 'Diklaim dari menu Cari, bukan dari rekomendasi. Periksa lebih teliti.' }}</div>
+  </div>
+</div>
+
+<div class="ll-card p-3 p-md-4 mb-3">
+  <h2 class="h6 mb-3"><i class="bi bi-shield-lock" style="color:var(--indigo)"></i> Ciri khusus: inti pemeriksaan</h2>
+  <div class="ll-ciri-banding">
+    <div><div class="ll-label mb-1">Dicatat penemu (rahasia)</div><div class="ll-adm-sorot">{{ found.ciri_khusus or 'Penemu tidak mengisi ciri khusus' }}</div></div>
+    <div><div class="ll-label mb-1">Jawaban pemilik saat klaim</div><div class="ll-adm-sorot">{{ v.jawaban_ciri }}</div></div>
+  </div>
+  {% if lost.ciri_khusus %}<p class="small mt-3 mb-0"><span class="ll-muted">Ciri khusus di laporan hilang pemilik:</span> {{ lost.ciri_khusus }}</p>{% endif %}
+  {% if v.keterangan %}<p class="small mt-2 mb-0"><span class="ll-muted">Cerita pemilik:</span> {{ v.keterangan }}</p>{% endif %}
+</div>
+
+<div class="ll-card p-3 p-md-4 mb-3">
+  <h2 class="h6 mb-3">Data kedua laporan</h2>
+  <div class="table-responsive">
+  <table class="table ll-banding-tabel mb-0">
+    <thead><tr><th></th><th>Laporan hilang (pemilik)</th><th>Laporan temuan (penemu)</th></tr></thead>
+    <tbody>
+      <tr><th>Nama barang</th><td>{{ lost.nama or '—' }}</td><td>{{ found.nama or '—' }}</td></tr>
+      <tr><th>Kategori</th><td>{{ lost.kategori }}</td><td>{{ found.kategori }} {% if lost.kategori == found.kategori %}<i class="bi bi-check-circle-fill text-success" title="sama"></i>{% else %}<i class="bi bi-dash-circle ll-muted" title="berbeda"></i>{% endif %}</td></tr>
+      <tr><th>Lokasi</th><td>{{ lost.lokasi }}</td><td>{{ found.lokasi }}</td></tr>
+      <tr><th>Waktu</th><td>{% if lost.waktu_diketahui %}Hilang {{ lost.waktu_kejadian.strftime('%d %b %Y, %H.%M') }}{% else %}Tidak diisi{% endif %}</td>
+        <td>Ditemukan {{ found.waktu_kejadian.strftime('%d %b %Y, %H.%M') }} {% if waktu_cocok %}<i class="bi bi-check-circle-fill text-success" title="masuk akal"></i>{% else %}<i class="bi bi-exclamation-circle-fill text-danger" title="ditemukan sebelum hilang"></i>{% endif %}</td></tr>
+      <tr><th>Ciri-ciri umum</th><td>{{ lost.deskripsi if lost.deskripsi_diisi else '—' }}</td><td>{{ found.deskripsi if found.deskripsi_diisi else '—' }}</td></tr>
+      <tr><th>Pelapor</th><td>{{ pengklaim.nama }}<div class="ll-sel-sub">{{ pengklaim.email }} · {{ pengklaim.no_kontak }}</div></td><td>{{ penemu.nama }}<div class="ll-sel-sub">{{ penemu.email }} · {{ penemu.no_kontak }}</div></td></tr>
+      <tr><th>Dilaporkan</th><td>{{ lost.dibuat_pada.strftime('%d %b %Y, %H.%M') }}</td><td>{{ found.dibuat_pada.strftime('%d %b %Y, %H.%M') }}</td></tr>
+    </tbody>
+  </table>
+  </div>
+  {% if not waktu_cocok %}<p class="small text-danger mt-2 mb-0"><i class="bi bi-exclamation-circle"></i> Barang tercatat ditemukan sebelum waktu hilang. Pastikan bukan salah isi.</p>{% endif %}
+</div>
+
+<div class="ll-card p-3 p-md-4 mb-3">
+  <h2 class="h6 mb-2">Sebelum memutuskan, cek:</h2>
+  <ul class="small mb-0 ps-3">
+    <li>Apakah jawaban pemilik sesuai dengan ciri khusus dari penemu (boleh beda kata, maknanya sama)?</li>
+    <li>Apakah kedua foto menunjukkan barang yang sama: bentuk, warna, logo, kerusakan?</li>
+    <li>Apakah lokasi dan waktunya masuk akal?</li>
+    <li>Bila ragu, minta bukti tambahan lewat kontak pengklaim sebelum menyetujui.</li>
+  </ul>
+</div>
+
+{% if not v.keputusan_admin %}
+<div class="ll-card p-3 ll-banding-putus">
+  <div class="ll-adm-putus">
+    <form method="post" action="/admin/klaim/{{ v.id }}/tolak" onsubmit="return confirm('Tolak klaim ini? Status barang kembali seperti semula.')"><input type="hidden" name="lanjut" value="1"><button class="btn btn-aksi bahaya w-100"><i class="bi bi-x-circle"></i> Tolak</button></form>
+    <form method="post" action="/admin/klaim/{{ v.id }}/setujui" onsubmit="return confirm('Setujui pengembalian? Kontak penemu akan dibuka untuk pemilik.')"><input type="hidden" name="lanjut" value="1"><button class="btn btn-aksi setuju w-100"><i class="bi bi-check2-circle"></i> Setujui pengembalian</button></form>
+  </div>
+  <p class="ll-sel-sub mt-2 mb-0">Setelah memutuskan, klaim berikutnya yang masih menunggu langsung terbuka.</p>
+</div>
+{% else %}
+<div class="ll-secret small">Diputuskan <strong>{{ v.keputusan_admin }}</strong> pada {{ v.diputuskan_pada.strftime('%d %b %Y, %H.%M') }}.</div>
+{% endif %}
+{% endblock %}
